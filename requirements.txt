@@ -1,0 +1,2 @@
+# Асинхронные HTTP-запросы к Telegram Bot API
+httpx==0.28.1
