@@ -172,24 +172,27 @@ class PizzaHandlersTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.messenger.send_message.call_args.kwargs["chat_id"], 222)
         self.assertEqual(self.storage.get_order(7).pizza, "pepperoni")
 
-    async def test_unknown_or_stale_callback_does_not_crash(self) -> None:
+    async def test_unknown_or_stale_callback_is_ignored(self) -> None:
         await self.dispatcher.dispatch(start())
+        order = self.storage.get_order(7)
+        self.messenger.reset_mock()
         await self.dispatcher.dispatch(click("unknown"))
-        self.messenger.send_message.assert_called_once()
-        self.messenger.answer_callback_query.assert_called_once()
-        # Нельзя выбрать размер до выбора пиццы.
         await self.dispatcher.dispatch(click("small"))
-        self.assertEqual(self.messenger.answer_callback_query.call_count, 2)
-        self.assertEqual(self.storage.get_order(7).stage, "pizza")
+        self.assertEqual(self.messenger.mock_calls, [])
+        self.assertEqual(self.storage.get_order(7), order)
 
-    async def test_callback_without_order_or_message_is_just_answered(self) -> None:
+    async def test_callback_without_order_or_message_is_ignored(self) -> None:
         await self.dispatcher.dispatch(click("pepperoni"))
-        self.assertEqual(self.messenger.answer_callback_query.call_count, 1)
-        await self.dispatcher.dispatch(
-            {"callback_query": {"id": "next", "from": {"id": 7}, "data": "a"}}
-        )
-        self.assertEqual(self.messenger.answer_callback_query.call_count, 2)
-        self.messenger.delete_message.assert_not_called()
+        self.assertIsNone(self.storage.get_order(7))
+        self.assertEqual(self.messenger.mock_calls, [])
+
+        await self.dispatcher.dispatch(start())
+        self.messenger.reset_mock()
+        event = click("pepperoni")
+        del event["callback_query"]["message"]
+        await self.dispatcher.dispatch(event)
+        self.assertEqual(self.messenger.mock_calls, [])
+        self.assertEqual(self.storage.get_order(7).stage, "pizza")
 
 
 if __name__ == "__main__":

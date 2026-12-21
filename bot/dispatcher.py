@@ -9,6 +9,6 @@ class Dispatcher:
 
     async def dispatch(self, update: dict[str, Any]) -> None:
         for handler in self._handlers:
-            if handler.can_handle(update):
-                await handler.handle(update)
-                return
+            event = update.copy()
+            if handler.can_handle(event) and await handler.handle(event):
+                break

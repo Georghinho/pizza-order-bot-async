@@ -17,7 +17,7 @@ class SQLiteStorageTests(unittest.TestCase):
         storage.save_order(
             Order(user_id=11, stage="drink", pizza="pepperoni", size="large")
         )
-        # Новый объект имитирует полный перезапуск Python-процесса.
+
         reopened = SQLiteStorage(self.path)
         self.assertEqual(
             reopened.get_order(11),

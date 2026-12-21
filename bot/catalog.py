@@ -24,7 +24,6 @@ DRINKS = {
 
 
 def menu(stage: Stage) -> tuple[str, dict[str, object]]:
-    """Возвращает текст и inline-клавиатуру без лишних кнопок."""
     if stage == "pizza":
         prompt, catalog = "Выберите пиццу:", PIZZAS
     elif stage == "size":
@@ -39,7 +38,6 @@ def menu(stage: Stage) -> tuple[str, dict[str, object]]:
 
 
 def summary(pizza: str, size: str, drink: str) -> str:
-    """Итог использует точно те же названия, что показаны на кнопках."""
     return (
         "Ваш заказ:\n"
         f"Пицца: {PIZZAS[pizza]}\n"

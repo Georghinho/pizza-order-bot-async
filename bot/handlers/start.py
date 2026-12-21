@@ -13,24 +13,24 @@ class StartHandler:
 
     def can_handle(self, update: dict[str, Any]) -> bool:
         message = update.get("message")
-        return isinstance(message, dict) and message.get("text") == "/start"
-
-    async def handle(self, update: dict[str, Any]) -> None:
-        message = update.get("message")
-        if not isinstance(message, dict):
-            return
+        if not isinstance(message, dict) or message.get("text") != "/start":
+            return False
         sender = message.get("from")
         chat = message.get("chat")
-        if not isinstance(sender, dict) or not isinstance(chat, dict):
-            return
-        user_id = sender.get("id")
-        chat_id = chat.get("id")
-        if not isinstance(user_id, int) or not isinstance(chat_id, int):
-            return
+        return (
+            isinstance(sender, dict)
+            and type(sender.get("id")) is int
+            and isinstance(chat, dict)
+            and type(chat.get("id")) is int
+        )
 
-        # Повторный /start начинает новый заказ.
+    async def handle(self, update: dict[str, Any]) -> bool:
+        message = update["message"]
+        user_id = message["from"]["id"]
+        chat_id = message["chat"]["id"]
         self._storage.save_order(Order(user_id=user_id, stage="pizza"))
         text, keyboard = menu("pizza")
         await self._messenger.send_message(
             chat_id=chat_id, text=text, reply_markup=keyboard
         )
+        return True

@@ -52,7 +52,7 @@ class ConcurrencyTests(unittest.IsolatedAsyncioTestCase):
         self.bot_task = asyncio.create_task(start_long_polling(dispatcher, messenger))
 
     async def until(self, flag: asyncio.Event) -> None:
-        # Тайм-аут только не даёт зависнуть неисправному тесту.
+
         await asyncio.wait_for(flag.wait(), timeout=3.0)
 
     async def test_three_callback_requests_and_next_poll_are_in_flight(self) -> None:
@@ -140,7 +140,7 @@ class ConcurrencyTests(unittest.IsolatedAsyncioTestCase):
         self.launch(handler)
         await self.until(first_three)
         await self.until(poll2)
-        self.assertEqual(len(outgoing), 3)  # Второй callback даже не начался.
+        self.assertEqual(len(outgoing), 3)
         self.assertEqual([p["offset"] for p in polls], [["0"], ["12"]])
         self.assertEqual(
             [p["message_id"] for method, p in outgoing if method == "deleteMessage"],
@@ -215,7 +215,7 @@ class ConcurrencyTests(unittest.IsolatedAsyncioTestCase):
 
         self.launch(handler)
         await self.until(first_started)
-        # Между двумя проходами цикла допускаем переключение задач.
+
         await asyncio.sleep(0)
         await asyncio.sleep(0)
         self.assertEqual(len(calls), 1)

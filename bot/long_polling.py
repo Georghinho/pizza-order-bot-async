@@ -94,10 +94,8 @@ async def start_long_polling(dispatcher: Dispatcher, messenger: Messenger) -> No
     try:
         while True:
             try:
-                # Не ждём выполнения scheduler.tasks. Следующий getUpdates
-                # уходит сразу после ответа предыдущего, в том числе пустого.
                 offset = await poll_once(messenger, scheduler, offset)
-                # Отдаём управление обработчикам без искусственной задержки.
+
                 await asyncio.sleep(0)
             except asyncio.CancelledError:
                 raise
